@@ -5,6 +5,10 @@ import org.example.model.Cell.Pair;
 import org.example.model.Cell.errors.InvalidValue;
 
 public class SpreadSheet {
+    public SpreadSheet() {
+
+    }
+
     private Cell[][] cells = new Cell[0][0];
 
     public Cell getCell(Pair<String, Integer> location) {

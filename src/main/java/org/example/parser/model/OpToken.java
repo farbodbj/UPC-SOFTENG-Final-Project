@@ -3,6 +3,7 @@ package org.example.parser.model;
 public class OpToken extends Token {
     private final Operator op;
     public OpToken(String stringRpr) {
+        super(stringRpr);
         switch (stringRpr) {
             case "+": this.op = Operator.PLUS; break;
             case "-": this.op = Operator.MINUS; break;

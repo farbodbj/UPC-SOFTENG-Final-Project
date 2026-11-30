@@ -88,9 +88,8 @@ public class SpreadSheetEditor {
             return new FormulaCell(value);
         }
 
-        NumericCell numericCell = new NumericCell(value);
         try {
-            numericCell.validate();
+            NumericCell numericCell = new NumericCell(value);
             return numericCell;
         } catch (InvalidValue e) {
             return new TextualCell(value);

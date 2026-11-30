@@ -2,9 +2,9 @@ package org.example.model.Cell;
 
 import org.example.model.Cell.errors.InvalidValue;
 
-public abstract class Cell {
+public abstract class Cell<T> {
     String content;
-
+    T value;
     // column, row
     // column: A, AA, BZ etc.
     // row idx starts from 1
@@ -27,4 +27,12 @@ public abstract class Cell {
     }
 
     public abstract void validate() throws InvalidValue;
+
+    public T getValue() {
+        return value;
+    }
+
+    public void setValue(T value) {
+        this.value = value;
+    }
 }

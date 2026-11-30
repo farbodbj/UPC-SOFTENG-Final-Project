@@ -5,19 +5,18 @@ import org.example.model.Cell.errors.InvalidValue;
 import java.text.NumberFormat;
 import java.text.ParseException;
 
-public class NumericCell extends Cell {
-    private final NumberFormat numberFormatParser = NumberFormat.getInstance();
+public class NumericCell extends Cell<Float> {
 
-    public NumericCell(String content) {
+    public NumericCell(String content) throws InvalidValue {
         super(content);
-    }
-
-    @Override
-    public void validate() throws InvalidValue {
         try {
-            numberFormatParser.parse(getContent());
+            NumberFormat numberFormatParser = NumberFormat.getInstance();
+            super.value = numberFormatParser.parse(getContent()).floatValue();
         } catch (NumberFormatException | ParseException e) {
             throw new InvalidValue();
         }
     }
+
+    @Override
+    public void validate() throws InvalidValue {}
 }

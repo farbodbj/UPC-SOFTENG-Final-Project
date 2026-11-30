@@ -2,8 +2,7 @@ package org.example.model.Cell;
 
 import org.example.model.Cell.errors.InvalidValue;
 
-public class FormulaCell extends Cell {
-
+public class FormulaCell extends Cell<Float> {
     public FormulaCell(String content) {
         super(content);
     }
