@@ -14,7 +14,7 @@ public class Main {
         Evaluator evaluator = new Evaluator(tokenizer, parser);
 
         Cell[][] cells = new Cell[0][0];
-        SpreadSheet spsht = new SpreadSheet(evaluator, tokenizer, cells);
+        SpreadSheet spsht = new SpreadSheet(evaluator, tokenizer, parser, cells);
         new SpreadSheetEditor(spsht).run();
     }
 }

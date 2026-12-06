@@ -5,7 +5,7 @@ import org.example.model.Cell.errors.InvalidValue;
 import java.util.regex.Pattern;
 
 public abstract class Cell {
-    private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
+    private static final Pattern NUMBER = Pattern.compile("[+-]?\\d+(?:\\.\\d+)?");
 
     private final String content;
     private Object value;

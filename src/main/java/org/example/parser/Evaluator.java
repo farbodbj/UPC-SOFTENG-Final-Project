@@ -47,6 +47,9 @@ public class Evaluator {
                 case CellToken cellToken -> operands.push(resolveCellValue(cellToken, spreadSheet, resolvingCells));
 
                 case OpToken opToken -> {
+                    if (operands.size() < 2) {
+                        throw new EvaluationException("invalid syntax");
+                    }
                     float right = operands.pop();
                     float left = operands.pop();
                     operands.push(doOperation(opToken, left, right));

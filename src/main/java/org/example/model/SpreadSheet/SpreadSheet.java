@@ -6,6 +6,7 @@ import org.example.model.Cell.EmptyCell;
 import org.example.model.Cell.FormulaCell;
 import org.example.model.Cell.errors.InvalidValue;
 import org.example.parser.Evaluator;
+import org.example.parser.Parser;
 import org.example.parser.Tokenizer;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.Token;
@@ -20,14 +21,16 @@ import java.util.Set;
 
 public class SpreadSheet {
     // to be used for when loading from file is implemented
-    public SpreadSheet(Evaluator evaluator, Tokenizer tokenizer, Cell[][] cells) {
+    public SpreadSheet(Evaluator evaluator, Tokenizer tokenizer, Parser parser, Cell[][] cells) {
         this.evaluator = evaluator;
         this.cells = cells;
         this.tokenizer = tokenizer;
+        this.parser = parser;
     }
 
     private final Evaluator evaluator;
     private final Tokenizer tokenizer;
+    private final Parser parser;
 
     private Cell[][] cells;
     // cell -> cells it reads
@@ -105,6 +108,7 @@ public class SpreadSheet {
         String content = cell.getContent();
         String expression = content.startsWith("=") ? content.substring(1) : content;
         List<Token> tokens = tokenizer.tokenize(expression);
+        parser.parse(tokens);
         for (Token token : tokens) {
             if (token instanceof CellToken) {
                 references.add(CellLocation.parseCellReference(token.content));
