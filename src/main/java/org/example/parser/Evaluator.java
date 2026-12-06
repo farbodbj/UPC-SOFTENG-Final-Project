@@ -4,7 +4,6 @@ package org.example.parser;
 import org.example.model.Cell.Cell;
 import org.example.model.Cell.CellLocation;
 import org.example.model.Cell.FormulaCell;
-import org.example.model.Cell.Pair;
 import org.example.model.Range.Range;
 import org.example.model.SpreadSheet.SpreadSheet;
 import org.example.parser.model.CellToken;
@@ -76,9 +75,9 @@ public class Evaluator {
     private Float resolveCellValue(CellToken token, SpreadSheet spreadSheet, Set<String> resolvingCells) {
         CellLocation location = CellLocation.parseCellReference(token.content);
 
-        Cell<?> cell = spreadSheet.getCell(location);
-        if (cell == null) {
-            return null;
+        Cell cell = spreadSheet.getCell(location);
+        if (cell == null || cell.isEmpty()) {
+            return 0f;
         }
 
         Object value = cell.getValue();
@@ -90,7 +89,7 @@ public class Evaluator {
         }
 
         if (cell instanceof FormulaCell) {
-            String key = location.getFirst() + location.getSecond();
+            String key = location.toString();
             if (resolvingCells.contains(key)) {
                 throw new EvaluationException("Cyclic dependency:" + key);
             } else {
@@ -106,7 +105,7 @@ public class Evaluator {
         throw new EvaluationException("Cell " + token.content + " does not contain a numeric value");
     }
 
-    private float evaluateFormula(Cell<?> cell, SpreadSheet spreadSheet, Set<String> resolvingCells) {
+    private float evaluateFormula(Cell cell, SpreadSheet spreadSheet, Set<String> resolvingCells) {
         String content = cell.getContent();
         String expression = content.startsWith("=") ? content.substring(1) : content;
         List<Token> tokens = tokenizer.tokenize(expression);

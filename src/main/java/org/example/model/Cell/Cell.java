@@ -2,13 +2,18 @@ package org.example.model.Cell;
 
 import org.example.model.Cell.errors.InvalidValue;
 
-public abstract class Cell<T> {
-    String content;
-    T value;
+import java.util.regex.Pattern;
+
+public abstract class Cell {
+    private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?");
+
+    private final String content;
+    private Object value;
+
     // column, row
     // column: A, AA, BZ etc.
     // row idx starts from 1
-    CellLocation location;
+    private CellLocation location;
 
     protected Cell(String content) {
         this.content = content;
@@ -28,11 +33,35 @@ public abstract class Cell<T> {
 
     public abstract void validate() throws InvalidValue;
 
-    public T getValue() {
+    public Object getValue() {
         return value;
     }
 
-    public void setValue(T value) {
+    public void setValue(Object value) {
         this.value = value;
+    }
+    public abstract String asString();
+
+    public abstract double asNumber();
+
+    public boolean isEmpty() {
+        return false;
+    }
+
+    // strict: the whole text must be a number, so "1+2" is not accepted
+    protected static double parseNumber(String text) {
+        String trimmed = text.trim();
+        if (!NUMBER.matcher(trimmed).matches()) {
+            throw new NumberFormatException("Not a number: " + text);
+        }
+        return Double.parseDouble(trimmed);
+    }
+
+    // 3.0 is shown as "3", 1.5 stays "1.5"
+    protected static String formatNumber(double number) {
+        if (number == Math.rint(number) && !Double.isInfinite(number) && Math.abs(number) < 1e15) {
+            return String.valueOf((long) number);
+        }
+        return String.valueOf(number);
     }
 }

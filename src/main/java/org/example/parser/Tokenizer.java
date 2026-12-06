@@ -1,6 +1,5 @@
 package org.example.parser;
 
-import org.apache.commons.lang3.CharUtils;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.NumToken;
 import org.example.parser.model.OpToken;
@@ -62,7 +61,7 @@ public class Tokenizer {
         String repr = sb.toString();
         if (!hasAlpha) {
             tokens.add(new NumToken(repr));
-        } else if (CharUtils.isAsciiNumeric(repr.charAt(repr.length() - 1))) {
+        } else if (isAsciiNumeric(repr.charAt(repr.length() - 1))) {
             tokens.add(new CellToken(repr));   // A1, BA1 ...
         }
     }
@@ -82,11 +81,19 @@ public class Tokenizer {
             case '/': return CharType.OP;
             case ' ': return CharType.WS;
         }
-        if (CharUtils.isAsciiAlpha(ch)) {
+        if (isAsciiAlpha(ch)) {
             return CharType.ALPH;
-        } else if (CharUtils.isAsciiNumeric(ch)) {
+        } else if (isAsciiNumeric(ch)) {
             return CharType.INT;
         }
         throw new IllegalArgumentException("Invalid character: " + ch);
+    }
+
+    private static boolean isAsciiAlpha(char ch) {
+        return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+    }
+
+    private static boolean isAsciiNumeric(char ch) {
+        return ch >= '0' && ch <= '9';
     }
 }

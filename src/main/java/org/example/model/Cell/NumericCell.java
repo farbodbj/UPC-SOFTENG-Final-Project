@@ -2,21 +2,27 @@ package org.example.model.Cell;
 
 import org.example.model.Cell.errors.InvalidValue;
 
-import java.text.NumberFormat;
-import java.text.ParseException;
-
-public class NumericCell extends Cell<Float> {
+public class NumericCell extends Cell {
 
     public NumericCell(String content) throws InvalidValue {
         super(content);
         try {
-            NumberFormat numberFormatParser = NumberFormat.getInstance();
-            super.value = numberFormatParser.parse(getContent()).floatValue();
-        } catch (NumberFormatException | ParseException e) {
+            setValue(parseNumber(content));
+        } catch (NumberFormatException e) {
             throw new InvalidValue();
         }
     }
 
     @Override
     public void validate() throws InvalidValue {}
+
+    @Override
+    public String asString() {
+        return formatNumber(asNumber());
+    }
+
+    @Override
+    public double asNumber() {
+        return ((Number) getValue()).doubleValue();
+    }
 }

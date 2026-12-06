@@ -1,12 +1,9 @@
 package org.example.model.Range;
 
 import org.example.model.Cell.CellLocation;
-import org.example.model.Cell.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.example.model.Cell.CellLocation.parseCellReference;
 
@@ -18,8 +15,8 @@ public class Range {
     public Range(CellLocation start, CellLocation end) {
         this.start = start;
         this.end = end;
-        if (columnIndex(start.getFirst()) > columnIndex(end.getFirst())
-                || start.getSecond() > end.getSecond()) {
+        if (CellLocation.columnIndex(start.getColumn()) > CellLocation.columnIndex(end.getColumn())
+                || start.getRow() > end.getRow()) {
             throw new IllegalArgumentException("Range start must be above and to the left of its end");
         }
     }
@@ -42,31 +39,13 @@ public class Range {
 
     public List<CellLocation> getCellLocations() {
         List<CellLocation> locations = new ArrayList<>();
-        for (int row = start.getSecond(); row <= end.getSecond(); row++) {
-            for (int column = columnIndex(start.getFirst()); column <= columnIndex(end.getFirst()); column++) {
-                locations.add(new CellLocation(columnName(column), row));
+        for (int row = start.getRow(); row <= end.getRow(); row++) {
+            for (int column = CellLocation.columnIndex(start.getColumn());
+                 column <= CellLocation.columnIndex(end.getColumn());
+                 column++) {
+                locations.add(new CellLocation(CellLocation.columnName(column), row));
             }
         }
         return locations;
-    }
-
-
-    // write a utility for this later
-    private static int columnIndex(String column) {
-        int index = 0;
-        for (char letter : column.toUpperCase().toCharArray()) {
-            index = index * 26 + letter - 'A' + 1;
-        }
-        return index;
-    }
-
-    private static String columnName(int index) {
-        StringBuilder name = new StringBuilder();
-        while (index > 0) {
-            index--;
-            name.insert(0, (char) ('A' + index % 26));
-            index /= 26;
-        }
-        return name.toString();
     }
 }

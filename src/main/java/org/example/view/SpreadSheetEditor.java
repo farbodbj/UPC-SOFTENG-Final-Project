@@ -47,13 +47,12 @@ public class SpreadSheetEditor {
             int previousRow = -1;
             for (CellLocation location : range.getCellLocations()) {
                 if (previousRow != -1) {
-                    System.out.print(previousRow == location.getSecond()
+                    System.out.print(previousRow == location.getRow()
                             ? "\t" : System.lineSeparator());
                 }
                 Cell cell = spreadSheet.getCell(location);
-                String value = cell == null ? "" : cell.getContent();
-                System.out.printf("%s%d: %s", location.getFirst(), location.getSecond(), value);
-                previousRow = location.getSecond();
+                System.out.printf("%s%d: %s", location.getColumn(), location.getRow(), cell.getContent());
+                previousRow = location.getRow();
             }
             System.out.println();
         } catch (IllegalArgumentException e) {
@@ -84,6 +83,9 @@ public class SpreadSheetEditor {
     }
 
     private Cell createCell(String value) {
+        if (value.isEmpty()) {
+            return EmptyCell.INSTANCE;
+        }
         if (value.startsWith("=")) {
             return new FormulaCell(value);
         }
