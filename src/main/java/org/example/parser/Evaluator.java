@@ -74,7 +74,7 @@ public class Evaluator {
     }
 
     private Float resolveCellValue(CellToken token, SpreadSheet spreadSheet, Set<String> resolvingCells) {
-        CellLocation location = Range.parseCellReference(token.content);
+        CellLocation location = CellLocation.parseCellReference(token.content);
 
         Cell<?> cell = spreadSheet.getCell(location);
         if (cell == null) {

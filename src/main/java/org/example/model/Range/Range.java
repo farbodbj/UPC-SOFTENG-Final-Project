@@ -8,10 +8,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class Range {
+import static org.example.model.Cell.CellLocation.parseCellReference;
 
-    // verfifies cell pattern: AA12, AZ24, B2
-    private static final Pattern CELL_REFERENCE = Pattern.compile("([A-Za-z]+)([1-9][0-9]*)");
+public class Range {
 
     private final CellLocation start;
     private final CellLocation end;
@@ -31,14 +30,6 @@ public class Range {
             throw new IllegalArgumentException("Enter a range such as A1:B3");
         }
         return new Range(parseCellReference(endpoints[0]), parseCellReference(endpoints[1]));
-    }
-
-    public static CellLocation parseCellReference(String reference) {
-        Matcher matcher = CELL_REFERENCE.matcher(reference);
-        if (!matcher.matches()) {
-            throw new IllegalArgumentException("Enter a cell location such as A1");
-        }
-        return new CellLocation(matcher.group(1).toUpperCase(), Integer.parseInt(matcher.group(2)));
     }
 
     public CellLocation getStart() {

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Stack;
 
 public class Tokenizer {
-    List<Token> tokenize(String expression) {
+    public List<Token> tokenize(String expression) {
         int index = 0;
         char[] exp = expression.toCharArray();
         List<Token> tokens = new ArrayList<>();

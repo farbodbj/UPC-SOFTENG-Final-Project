@@ -9,7 +9,11 @@ import org.example.model.SpreadSheet.SpreadSheet;
 import java.util.Scanner;
 
 public class SpreadSheetEditor {
-    private final SpreadSheet spreadSheet = new SpreadSheet();
+    public SpreadSheetEditor(SpreadSheet spreadSheet) {
+        this.spreadSheet = spreadSheet;
+    }
+
+    private final SpreadSheet spreadSheet;
 
     public void run() {
         Scanner scanner = new Scanner(System.in);
@@ -71,7 +75,7 @@ public class SpreadSheetEditor {
         String value = scanner.nextLine();
 
         try {
-            CellLocation cellLocation = Range.parseCellReference(location);
+            CellLocation cellLocation = CellLocation.parseCellReference(location);
             spreadSheet.modifyCell(cellLocation, createCell(value));
             System.out.println("Cell updated.");
         } catch (IllegalArgumentException | InvalidModificationException e) {
