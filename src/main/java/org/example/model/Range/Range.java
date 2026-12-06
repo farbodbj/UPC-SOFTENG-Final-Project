@@ -1,5 +1,6 @@
 package org.example.model.Range;
 
+import org.example.model.Cell.CellLocation;
 import org.example.model.Cell.Pair;
 
 import java.util.ArrayList;
@@ -12,10 +13,10 @@ public class Range {
     // verfifies cell pattern: AA12, AZ24, B2
     private static final Pattern CELL_REFERENCE = Pattern.compile("([A-Za-z]+)([1-9][0-9]*)");
 
-    private final Pair<String, Integer> start;
-    private final Pair<String, Integer> end;
+    private final CellLocation start;
+    private final CellLocation end;
 
-    public Range(Pair<String, Integer> start, Pair<String, Integer> end) {
+    public Range(CellLocation start, CellLocation end) {
         this.start = start;
         this.end = end;
         if (columnIndex(start.getFirst()) > columnIndex(end.getFirst())
@@ -32,27 +33,27 @@ public class Range {
         return new Range(parseCellReference(endpoints[0]), parseCellReference(endpoints[1]));
     }
 
-    public static Pair<String, Integer> parseCellReference(String reference) {
+    public static CellLocation parseCellReference(String reference) {
         Matcher matcher = CELL_REFERENCE.matcher(reference);
         if (!matcher.matches()) {
             throw new IllegalArgumentException("Enter a cell location such as A1");
         }
-        return new Pair<>(matcher.group(1).toUpperCase(), Integer.parseInt(matcher.group(2)));
+        return new CellLocation(matcher.group(1).toUpperCase(), Integer.parseInt(matcher.group(2)));
     }
 
-    public Pair<String, Integer> getStart() {
+    public CellLocation getStart() {
         return start;
     }
 
-    public Pair<String, Integer> getEnd() {
+    public CellLocation getEnd() {
         return end;
     }
 
-    public List<Pair<String, Integer>> getCellLocations() {
-        List<Pair<String, Integer>> locations = new ArrayList<>();
+    public List<CellLocation> getCellLocations() {
+        List<CellLocation> locations = new ArrayList<>();
         for (int row = start.getSecond(); row <= end.getSecond(); row++) {
             for (int column = columnIndex(start.getFirst()); column <= columnIndex(end.getFirst()); column++) {
-                locations.add(new Pair<>(columnName(column), row));
+                locations.add(new CellLocation(columnName(column), row));
             }
         }
         return locations;

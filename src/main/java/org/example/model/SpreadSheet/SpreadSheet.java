@@ -1,6 +1,7 @@
 package org.example.model.SpreadSheet;
 
 import org.example.model.Cell.Cell;
+import org.example.model.Cell.CellLocation;
 import org.example.model.Cell.Pair;
 import org.example.model.Cell.errors.InvalidValue;
 
@@ -11,7 +12,8 @@ public class SpreadSheet {
 
     private Cell[][] cells = new Cell[0][0];
 
-    public Cell getCell(Pair<String, Integer> location) {
+
+    public Cell getCell(CellLocation location) {
         int row = getRowIndex(location);
         int column = getColumnIndex(location);
         if (row >= cells.length || column >= cells[row].length) {
@@ -20,7 +22,7 @@ public class SpreadSheet {
         return cells[row][column];
     }
 
-    public void modifyCell(Pair<String, Integer> location, Cell newValue) throws InvalidModificationException {
+    public void modifyCell(CellLocation location, Cell newValue) throws InvalidModificationException {
         int row = getRowIndex(location);
         int column = getColumnIndex(location);
         try {
@@ -33,14 +35,14 @@ public class SpreadSheet {
         cells[row][column] = newValue;
     }
 
-    private int getRowIndex(Pair<String, Integer> location) {
+    private int getRowIndex(CellLocation location) {
         if (location.getFirst() == null || location.getSecond() == null || location.getSecond() < 1) {
             throw new IllegalArgumentException("Enter a valid cell location");
         }
         return location.getSecond() - 1;
     }
 
-    private int getColumnIndex(Pair<String, Integer> location) {
+    private int getColumnIndex(CellLocation location) {
         if (location.getFirst() == null) {
             throw new IllegalArgumentException("Enter a valid cell location");
         }

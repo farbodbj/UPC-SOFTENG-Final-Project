@@ -8,17 +8,17 @@ public abstract class Cell<T> {
     // column, row
     // column: A, AA, BZ etc.
     // row idx starts from 1
-    Pair<String, Integer> location;
+    CellLocation location;
 
     protected Cell(String content) {
         this.content = content;
     }
 
-    public void setLocation(Pair<String, Integer> loc) {
+    public void setLocation(CellLocation loc) {
         this.location = loc;
     }
 
-    public Pair<String, Integer> getLocation() {
+    public CellLocation getLocation() {
         return this.location;
     }
 

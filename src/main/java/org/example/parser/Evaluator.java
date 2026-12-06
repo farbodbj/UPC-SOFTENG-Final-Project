@@ -2,6 +2,7 @@ package org.example.parser;
 
 
 import org.example.model.Cell.Cell;
+import org.example.model.Cell.CellLocation;
 import org.example.model.Cell.FormulaCell;
 import org.example.model.Cell.Pair;
 import org.example.model.Range.Range;
@@ -73,7 +74,7 @@ public class Evaluator {
     }
 
     private Float resolveCellValue(CellToken token, SpreadSheet spreadSheet, Set<String> resolvingCells) {
-        Pair<String, Integer> location = Range.parseCellReference(token.content);
+        CellLocation location = Range.parseCellReference(token.content);
 
         Cell<?> cell = spreadSheet.getCell(location);
         if (cell == null) {

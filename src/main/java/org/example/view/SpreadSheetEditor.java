@@ -1,10 +1,6 @@
 package org.example.view;
 
-import org.example.model.Cell.Cell;
-import org.example.model.Cell.FormulaCell;
-import org.example.model.Cell.NumericCell;
-import org.example.model.Cell.Pair;
-import org.example.model.Cell.TextualCell;
+import org.example.model.Cell.*;
 import org.example.model.Cell.errors.InvalidValue;
 import org.example.model.Range.Range;
 import org.example.model.SpreadSheet.InvalidModificationException;
@@ -45,7 +41,7 @@ public class SpreadSheetEditor {
         try {
             Range range = Range.parse(scanner.nextLine().trim());
             int previousRow = -1;
-            for (Pair<String, Integer> location : range.getCellLocations()) {
+            for (CellLocation location : range.getCellLocations()) {
                 if (previousRow != -1) {
                     System.out.print(previousRow == location.getSecond()
                             ? "\t" : System.lineSeparator());
@@ -75,7 +71,7 @@ public class SpreadSheetEditor {
         String value = scanner.nextLine();
 
         try {
-            Pair<String, Integer> cellLocation = Range.parseCellReference(location);
+            CellLocation cellLocation = Range.parseCellReference(location);
             spreadSheet.modifyCell(cellLocation, createCell(value));
             System.out.println("Cell updated.");
         } catch (IllegalArgumentException | InvalidModificationException e) {
