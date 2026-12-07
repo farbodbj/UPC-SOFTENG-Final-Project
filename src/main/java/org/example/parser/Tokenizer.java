@@ -1,92 +1,83 @@
 package org.example.parser;
 
 import org.example.parser.model.CellToken;
+import org.example.parser.model.InvalidFormulaException;
+import org.example.parser.model.LParenToken;
 import org.example.parser.model.NumToken;
 import org.example.parser.model.OpToken;
+import org.example.parser.model.RParenToken;
 import org.example.parser.model.Token;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
 
 public class Tokenizer {
     public List<Token> tokenize(String expression) {
-        int index = 0;
-        char[] exp = expression.toCharArray();
         List<Token> tokens = new ArrayList<>();
-        Stack<Character> perTokenStack = new Stack<>();
-        CharType prevCharType = null;
-
-        for (index = 0; index < expression.length();) {
-            char ch = exp[index];
-            CharType currCharType = getCharType(ch);
-
-            if (currCharType == CharType.WS) {
-                flush(perTokenStack, tokens);
-            } else if (currCharType == CharType.OP) {
-                flush(perTokenStack, tokens);
+        int index = 0;
+        while (index < expression.length()) {
+            char ch = expression.charAt(index);
+            if (Character.isWhitespace(ch)) {
+                index++;
+            } else if (isAsciiAlpha(ch)) {
+                index = readCell(expression, index, tokens);
+            } else if (isAsciiNumeric(ch)) {
+                index = readNumber(expression, index, tokens);
+            } else if (ch == '+' || ch == '-' || ch == '*' || ch == '/') {
                 tokens.add(new OpToken(String.valueOf(ch)));
-            } else if (currCharType == CharType.INT) {
-                perTokenStack.push(ch);
-            } else if (currCharType == CharType.ALPH) {
-                if (prevCharType == CharType.INT) {
-                    // letters after digits: "12A" is neither a number nor a cell
-                    throw new IllegalArgumentException("Unexpected letter '" + ch + "' at index " + index);
-                }
-                perTokenStack.push(ch);
+                index++;
+            } else if (ch == '(') {
+                tokens.add(new LParenToken());
+                index++;
+            } else if (ch == ')') {
+                tokens.add(new RParenToken());
+                index++;
+            } else {
+                throw new InvalidFormulaException("Invalid character: " + ch);
             }
-
-            prevCharType = currCharType;
-            index++;
         }
-        flush(perTokenStack, tokens);
         return tokens;
     }
 
-    // turns whatever is accumulated in the stack into a token
-    private void flush(Stack<Character> perTokenStack, List<Token> tokens) {
-        if (perTokenStack.isEmpty()) {
-            return;
+    // 12, 1.5 (but not .5, 1. or 1.2.3)
+    private int readNumber(String expression, int start, List<Token> tokens) {
+        int index = start;
+        while (index < expression.length() && isAsciiNumeric(expression.charAt(index))) {
+            index++;
         }
-        StringBuilder sb = new StringBuilder();
-        boolean hasAlpha = false;
-        for (char c : perTokenStack) {
-            sb.append(c);
-            if (getCharType(c) == CharType.ALPH) {
-                hasAlpha = true;
+        if (index < expression.length() && expression.charAt(index) == '.') {
+            index++;
+            int fractionStart = index;
+            while (index < expression.length() && isAsciiNumeric(expression.charAt(index))) {
+                index++;
+            }
+            if (index == fractionStart) {
+                throw new InvalidFormulaException("A decimal number needs digits after the '.'");
             }
         }
-        perTokenStack.clear();
-
-        String repr = sb.toString();
-        if (!hasAlpha) {
-            tokens.add(new NumToken(repr));
-        } else if (isAsciiNumeric(repr.charAt(repr.length() - 1))) {
-            tokens.add(new CellToken(repr));   // A1, BA1 ...
-        }
+        tokens.add(new NumToken(expression.substring(start, index)));
+        return index;
     }
 
-    enum CharType {
-        INT,
-        ALPH,
-        OP,
-        WS;
-    }
-
-    private CharType getCharType(char ch) {
-        switch (ch) {
-            case '+':
-            case '*':
-            case '-':
-            case '/': return CharType.OP;
-            case ' ': return CharType.WS;
+    // A1, AA12
+    private int readCell(String expression, int start, List<Token> tokens) {
+        int index = start;
+        while (index < expression.length() && isAsciiAlpha(expression.charAt(index))) {
+            index++;
         }
-        if (isAsciiAlpha(ch)) {
-            return CharType.ALPH;
-        } else if (isAsciiNumeric(ch)) {
-            return CharType.INT;
+        int columnEnd = index;
+        while (index < expression.length() && isAsciiNumeric(expression.charAt(index))) {
+            index++;
         }
-        throw new IllegalArgumentException("Invalid character: " + ch);
+        if (index == columnEnd) {
+            throw new InvalidFormulaException("Unknown name: " + expression.substring(start, columnEnd));
+        }
+        String reference = expression.substring(start, index);
+        if (!reference.matches("[A-Za-z]+[1-9][0-9]*")) {
+            throw new InvalidFormulaException("Invalid cell reference: " + reference);
+        }
+        tokens.add(new CellToken(reference));
+        return index;
     }
 
     private static boolean isAsciiAlpha(char ch) {

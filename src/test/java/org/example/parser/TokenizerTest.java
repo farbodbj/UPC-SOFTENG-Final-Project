@@ -1,5 +1,6 @@
 package org.example.parser;
 
+import org.example.parser.model.InvalidFormulaException;
 import org.example.parser.model.NumToken;
 import org.example.parser.model.OpToken;
 import org.example.parser.model.Token;
@@ -49,5 +50,43 @@ class TokenizerTest {
         );
 
         Assertions.assertIterableEquals(expected, tokens);
+    }
+
+    @Test
+    void tokenizer_test_decimal_numbers() {
+        List<Token> tokens = tokenizer.tokenize("1.5+2");
+        List<Token> expected = List.of(new NumToken("1.5"), new OpToken("+"), new NumToken("2"));
+
+        Assertions.assertIterableEquals(expected, tokens);
+    }
+
+    @Test
+    void tokenizer_test_parentheses() {
+        List<String> tokens = tokenizer.tokenize("(1+2)*3").stream()
+                .map(token -> token.content)
+                .toList();
+
+        Assertions.assertIterableEquals(List.of("(", "1", "+", "2", ")", "*", "3"), tokens);
+    }
+
+    @Test
+    void tokenizer_test_ignores_whitespace() {
+        List<Token> tokens = tokenizer.tokenize(" 1\t+\n2 ");
+        List<Token> expected = List.of(new NumToken("1"), new OpToken("+"), new NumToken("2"));
+
+        Assertions.assertIterableEquals(expected, tokens);
+    }
+
+    @Test
+    void tokenizer_test_rejects_incomplete_decimals() {
+        Assertions.assertThrows(InvalidFormulaException.class, () -> tokenizer.tokenize(".5"));
+        Assertions.assertThrows(InvalidFormulaException.class, () -> tokenizer.tokenize("1."));
+        Assertions.assertThrows(InvalidFormulaException.class, () -> tokenizer.tokenize("1..2"));
+    }
+
+    @Test
+    void tokenizer_test_rejects_invalid_cell_references() {
+        Assertions.assertThrows(InvalidFormulaException.class, () -> tokenizer.tokenize("A0"));
+        Assertions.assertThrows(InvalidFormulaException.class, () -> tokenizer.tokenize("hello"));
     }
 }
