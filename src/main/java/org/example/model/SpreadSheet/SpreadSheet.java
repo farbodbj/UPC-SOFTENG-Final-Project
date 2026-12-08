@@ -12,6 +12,7 @@ import org.example.parser.model.CellToken;
 import org.example.parser.model.Token;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -63,6 +64,16 @@ public class SpreadSheet {
             throw new InvalidModificationException(
                     String.format("circular dependency from %s to %s", location, illegalDep));
         }
+
+        if (newCell instanceof FormulaCell formula) {
+            try {
+                formula.setError(null);
+                formula.setValue(evaluator.evaluateFormula(formula, this));
+            } catch (RuntimeException e) {
+                throw new InvalidModificationException("Cannot compute " + newCell.getContent() + ": " + e.getMessage());
+            }
+        }
+
         updateDependencies(location, references);
 
         ensureCapacity(row + 1, column + 1);
@@ -72,6 +83,8 @@ public class SpreadSheet {
             newCell.setLocation(location);
             cells[row][column] = newCell;
         }
+
+        recomputeDependents(location);
     }
 
     private int getRowIndex(CellLocation location) {
@@ -148,6 +161,8 @@ public class SpreadSheet {
     }
 
     private boolean dependsOn(CellLocation start, CellLocation target) {
+        // basic dfs :)
+        // should I avoid it and instead pre-compute intermediate dependencies?
         Deque<CellLocation> stack = new ArrayDeque<>();
         Set<CellLocation> visited = new HashSet<>();
         stack.push(start);
@@ -163,5 +178,57 @@ public class SpreadSheet {
             }
         }
         return false;
+    }
+
+    private void recomputeDependents(CellLocation changed) {
+        // when a cell is changed we create a tree from the cells depending on it (collectDependents)
+        // updating hem should happen in topological order meaning that if a dependant cell A1 denepnds on
+        // another dependant cell like B2, we should first calculate B2 then A1 and this is what topologicalOrder does
+        Set<CellLocation> dependantCells = collectDependents(changed);
+        List<CellLocation> levelSortedDependancies = topologicalOrder(dependantCells);
+        for (CellLocation location : levelSortedDependancies) {
+            Cell cell = getCell(location);
+            if (!(cell instanceof FormulaCell formula)) {
+                continue;
+            }
+            try {
+                formula.setError(null);
+                formula.setValue(evaluator.evaluateFormula(formula, this));
+            } catch (RuntimeException e) {
+                formula.setValue(null);
+                formula.setError(e.getMessage());
+            }
+        }
+    }
+
+    private Set<CellLocation> collectDependents(CellLocation changed) {
+        Set<CellLocation> affected = new HashSet<>();
+        Deque<CellLocation> stack = new ArrayDeque<>();
+        stack.push(changed);
+        while (!stack.isEmpty()) {
+            CellLocation current = stack.pop();
+            for (CellLocation dependent : reverseDependencies.getOrDefault(current, Set.of())) {
+                if (affected.add(dependent)) {
+                    stack.push(dependent);
+                }
+            }
+        }
+        return affected;
+    }
+
+    private List<CellLocation> topologicalOrder(Set<CellLocation> affected) {
+        List<CellLocation> order = new ArrayList<>();
+        Set<CellLocation> visited = new HashSet<>();
+        for (CellLocation location : affected)
+            visit(location, affected, visited, order);
+
+        return order;
+    }
+
+    private void visit(CellLocation location, Set<CellLocation> affected, Set<CellLocation> visited, List<CellLocation> order) {
+        if (!visited.add(location)) {return;}
+        for (CellLocation dependency : dependencies.getOrDefault(location, Set.of()))
+            if (affected.contains(dependency)) visit(dependency, affected, visited, order);
+        order.add(location);
     }
 }

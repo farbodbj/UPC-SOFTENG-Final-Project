@@ -4,7 +4,7 @@ package org.example.parser;
 import org.example.model.Cell.Cell;
 import org.example.model.Cell.CellLocation;
 import org.example.model.Cell.FormulaCell;
-import org.example.model.Range.Range;
+import org.example.model.Cell.errors.NotANumber;
 import org.example.model.SpreadSheet.SpreadSheet;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.EvaluationException;
@@ -33,6 +33,10 @@ public class Evaluator {
         // consider the tokens passed here checked for cyclic dependencies before being passed here, the only responsibility
         // of the RPNEvaluator is evaluation and not validation
         return evaluate(rpnTokens, spreadSheet, new HashSet<>());
+    }
+
+    public float evaluateFormula(Cell cell, SpreadSheet spreadSheet) {
+        return evaluateFormula(cell, spreadSheet, new HashSet<>());
     }
 
     private float evaluate(List<Token> rpnTokens, SpreadSheet spreadSheet, Set<String> resolvingCells) {
@@ -83,29 +87,30 @@ public class Evaluator {
             return 0f;
         }
 
-        Object value = cell.getValue();
-        if (value instanceof Number number) {
-            return number.floatValue();
+        if (cell instanceof FormulaCell formula) {
+            if (formula.hasError()) {
+                throw new EvaluationException("Cell " + token.content + " has an error");
+            }
+            if (formula.getValue() == null) {
+                String key = location.toString();
+                if (resolvingCells.contains(key)) {
+                    throw new EvaluationException("Cyclic dependency:" + key);
+                } else {
+                    resolvingCells.add(key);
+                }
+                try {
+                    return evaluateFormula(formula, spreadSheet, resolvingCells);
+                } finally {
+                    resolvingCells.remove(key);
+                }
+            }
         }
-        if (value != null) {
+
+        try {
+            return (float) cell.asNumber();
+        } catch (NotANumber | IllegalStateException e) {
             throw new EvaluationException("Cell " + token.content + " does not contain a numeric value");
         }
-
-        if (cell instanceof FormulaCell) {
-            String key = location.toString();
-            if (resolvingCells.contains(key)) {
-                throw new EvaluationException("Cyclic dependency:" + key);
-            } else {
-                resolvingCells.add(key);
-            }
-            try {
-                return evaluateFormula(cell, spreadSheet, resolvingCells);
-            } finally {
-                resolvingCells.remove(key);
-            }
-        }
-
-        throw new EvaluationException("Cell " + token.content + " does not contain a numeric value");
     }
 
     private float evaluateFormula(Cell cell, SpreadSheet spreadSheet, Set<String> resolvingCells) {

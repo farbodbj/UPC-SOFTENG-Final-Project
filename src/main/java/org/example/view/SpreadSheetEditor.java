@@ -51,7 +51,7 @@ public class SpreadSheetEditor {
                             ? "\t" : System.lineSeparator());
                 }
                 Cell cell = spreadSheet.getCell(location);
-                System.out.printf("%s%d: %s", location.getColumn(), location.getRow(), cell.getContent());
+                System.out.printf("%s%d: %s", location.getColumn(), location.getRow(), cell.asString());
                 previousRow = location.getRow();
             }
             System.out.println();
