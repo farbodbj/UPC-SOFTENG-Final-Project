@@ -1,5 +1,6 @@
 package org.example.parser;
 
+import org.example.parser.model.ArgSepToken;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.InvalidFormulaException;
 import org.example.parser.model.LParenToken;
@@ -28,6 +29,9 @@ public class Tokenizer {
                 index++;
             } else if (ch == '(') {
                 tokens.add(new LParenToken());
+                index++;
+            } else if (ch == ';') {
+                tokens.add(new ArgSepToken());
                 index++;
             } else if (ch == ')') {
                 tokens.add(new RParenToken());
@@ -70,6 +74,10 @@ public class Tokenizer {
             index++;
         }
         if (index == columnEnd) {
+            if (index < expression.length() && expression.charAt(index) == '(') {
+                tokens.add(new LParenToken(expression.substring(start, columnEnd).toUpperCase()));
+                return index + 1;
+            }
             throw new InvalidFormulaException("Unknown name: " + expression.substring(start, columnEnd));
         }
         String reference = expression.substring(start, index);

@@ -1,6 +1,8 @@
 package org.example.parser;
 
+import org.example.parser.model.ArgSepToken;
 import org.example.parser.model.CellToken;
+import org.example.parser.model.FuncToken;
 import org.example.parser.model.InvalidFormulaException;
 import org.example.parser.model.LParenToken;
 import org.example.parser.model.NumToken;
@@ -34,6 +36,18 @@ public class Parser {
                 }
                 operators.push(token);
                 expectOperand = true;
+            } else if (token instanceof ArgSepToken) {
+                if (expectOperand) {
+                    throw new InvalidFormulaException("Missing operand before ;");
+                }
+                while (!operators.isEmpty() && !(operators.peek() instanceof LParenToken)) {
+                    output.add(operators.pop());
+                }
+                if (operators.isEmpty()) {
+                    throw new InvalidFormulaException("Unexpected ;");
+                }
+                ((LParenToken) operators.peek()).addArgument();
+                expectOperand = true;
             } else if (token instanceof RParenToken) {
                 if (expectOperand) {
                     throw new InvalidFormulaException("Empty or incomplete parentheses");
@@ -44,7 +58,10 @@ public class Parser {
                 if (operators.isEmpty()) {
                     throw new InvalidFormulaException("Unbalanced parentheses");
                 }
-                operators.pop();
+                LParenToken open = (LParenToken) operators.pop();
+                if (open.isFunction()) {
+                    output.add(new FuncToken(open.getFunctionName(), open.getArgumentCount()));
+                }
                 expectOperand = false;
             } else if (token instanceof OpToken operator) {
                 if (expectOperand) {
@@ -87,6 +104,11 @@ public class Parser {
                     throw new InvalidFormulaException("Not enough operands for " + token.content);
                 }
                 operands--;
+            } else if (token instanceof FuncToken function) {
+                if (operands < function.getArgumentCount()) {
+                    throw new InvalidFormulaException("operands missing for " + function.getName());
+                }
+                operands -= function.getArgumentCount() - 1;
             }
         }
         if (operands != 1) {
