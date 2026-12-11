@@ -8,11 +8,15 @@ import org.example.model.Cell.errors.NotANumber;
 import org.example.model.SpreadSheet.SpreadSheet;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.EvaluationException;
+import org.example.parser.model.FuncToken;
 import org.example.parser.model.NumToken;
 import org.example.parser.model.OpToken;
 import org.example.parser.model.Token;
+import org.example.parser.model.functions.Function;
+import org.example.parser.model.functions.Functions;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -49,6 +53,7 @@ public class Evaluator {
             switch (token) {
                 case NumToken numToken -> operands.push((float) numToken.getNumber());
                 case CellToken cellToken -> operands.push(resolveCellValue(cellToken, spreadSheet, resolvingCells));
+                case FuncToken funcToken -> operands.push(applyFunction(funcToken, operands));
 
                 case OpToken opToken -> {
                     if (operands.size() < 2) {
@@ -63,6 +68,22 @@ public class Evaluator {
         }
 
         return operands.pop();
+    }
+
+    private float applyFunction(FuncToken token, Deque<Float> operands) {
+        int argc = token.getArgumentCount();
+        if (operands.size() < argc) {
+            throw new EvaluationException("expected more args");
+        }
+        List<Float> arguments = new ArrayList<>(argc);
+        for (int i = 0; i < argc; i++) {
+            arguments.add(operands.pop());
+        }
+        Function function = Functions.getInstance().get(token.getName());
+        if (function == null) {
+            throw new EvaluationException("unknown func name " + token.getName());
+        }
+        return function.apply(arguments);
     }
 
     private float doOperation(OpToken token, float left, float right) {
@@ -93,11 +114,7 @@ public class Evaluator {
             }
             if (formula.getValue() == null) {
                 String key = location.toString();
-                if (resolvingCells.contains(key)) {
-                    throw new EvaluationException("Cyclic dependency:" + key);
-                } else {
-                    resolvingCells.add(key);
-                }
+                resolvingCells.add(key);
                 try {
                     return evaluateFormula(formula, spreadSheet, resolvingCells);
                 } finally {
