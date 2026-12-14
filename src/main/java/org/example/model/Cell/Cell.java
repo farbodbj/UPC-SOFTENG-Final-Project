@@ -48,6 +48,20 @@ public abstract class Cell {
         return false;
     }
 
+    public static Cell create(String content) {
+        if (content.isEmpty()) {
+            return EmptyCell.INSTANCE;
+        }
+        if (content.startsWith("=")) {
+            return new FormulaCell(content);
+        }
+        try {
+            return new NumericCell(content);
+        } catch (InvalidValue e) {
+            return new TextualCell(content);
+        }
+    }
+
     // strict: the whole text must be a number, so "1+2" is not accepted
     protected static double parseNumber(String text) {
         String trimmed = text.trim();

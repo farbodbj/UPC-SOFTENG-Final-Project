@@ -39,6 +39,17 @@ public class SpreadSheet {
     // cell -> cells that read it
     private final Map<CellLocation, Set<CellLocation>> reverseDependencies = new HashMap<>();
 
+
+    // very ugly to enable getting and setting cells from outside, I will change this
+    public Cell[][] getCells() {
+        return cells;
+    }
+
+    public void setCells(Cell[][] cells) {
+        this.cells = cells;
+        initialize();
+    }
+
     public Cell getCell(CellLocation location) {
         int row = getRowIndex(location);
         int column = getColumnIndex(location);
@@ -46,6 +57,30 @@ public class SpreadSheet {
             return EmptyCell.INSTANCE;
         }
         return cells[row][column];
+    }
+
+    private void initialize() {
+        Set<CellLocation> formulaLocations = new HashSet<>();
+        for (int row = 0; row < cells.length; row++) {
+            for (int column = 0; column < cells[row].length; column++) {
+                Cell cell = cells[row][column];
+                if (cell == null || cell.isEmpty()) {
+                    continue;
+                }
+                CellLocation location = new CellLocation(CellLocation.columnName(column + 1), row + 1);
+                cell.setLocation(location);
+                if (cell instanceof FormulaCell) {
+                    updateDependencies(location, extractReferences(cell));
+                    formulaLocations.add(location);
+                }
+            }
+        }
+
+        for (CellLocation location : topologicalOrder(formulaLocations)) {
+            FormulaCell formula = (FormulaCell) cells[getRowIndex(location)][getColumnIndex(location)];
+            formula.setError(null);
+            formula.setValue(evaluator.evaluateFormula(formula, this));
+        }
     }
 
     public void modifyCell(CellLocation location, Cell newCell) throws InvalidModificationException {
