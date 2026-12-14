@@ -1,23 +1,27 @@
 package org.example.view;
 
 import org.example.model.Cell.*;
-import org.example.model.Cell.errors.InvalidValue;
 import org.example.model.Range.Range;
 import org.example.model.SpreadSheet.InvalidModificationException;
 import org.example.model.SpreadSheet.SpreadSheet;
+import org.example.storage.S2VStorage;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Scanner;
 
 public class SpreadSheetEditor {
-    public SpreadSheetEditor(SpreadSheet spreadSheet) {
+    public SpreadSheetEditor(SpreadSheet spreadSheet, S2VStorage storage) {
         this.spreadSheet = spreadSheet;
+        this.storage = storage;
     }
 
     private final SpreadSheet spreadSheet;
+    private final S2VStorage storage;
 
-    public void run() {
+    public void run() throws IOException {
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Spreadsheet editor. Commands: view, edit, quit");
+        System.out.println("Spreadsheet editor. Commands: view, edit, save, load, quit");
 
         while (true) {
             System.out.print("> ");
@@ -28,10 +32,12 @@ public class SpreadSheetEditor {
             switch (command) {
                 case "view" -> viewRange(scanner);
                 case "edit" -> editCell(scanner);
+                case "save" -> save(scanner);
+                case "load" -> load(scanner);
                 case "quit", "exit" -> {
                     return;
                 }
-                default -> System.out.println("Enter view, edit, or quit.");
+                default -> System.out.println("Enter view, edit, save, load, or quit.");
             }
         }
     }
@@ -75,26 +81,30 @@ public class SpreadSheetEditor {
 
         try {
             CellLocation cellLocation = CellLocation.parseCellReference(location);
-            spreadSheet.modifyCell(cellLocation, createCell(value));
+            spreadSheet.modifyCell(cellLocation, Cell.create(value));
             System.out.println("Cell updated.");
         } catch (IllegalArgumentException | InvalidModificationException e) {
             System.out.println("Could not update cell: " + e.getMessage());
         }
     }
 
-    private Cell createCell(String value) {
-        if (value.isEmpty()) {
-            return EmptyCell.INSTANCE;
+    private void save(Scanner scanner) throws IOException {
+        System.out.print("File path: ");
+        if (!scanner.hasNextLine()) {
+            return;
         }
-        if (value.startsWith("=")) {
-            return new FormulaCell(value);
-        }
+        storage.save(spreadSheet.getCells(), Path.of(scanner.nextLine().trim()));
+        System.out.println("done!");
+    }
 
-        try {
-            NumericCell numericCell = new NumericCell(value);
-            return numericCell;
-        } catch (InvalidValue e) {
-            return new TextualCell(value);
+    private void load(Scanner scanner) throws IOException {
+        System.out.print("File path: ");
+        if (!scanner.hasNextLine()) {
+            return;
         }
+        Cell[][] cells = storage.load(Path.of(scanner.nextLine().trim()));
+        spreadSheet.setCells(cells);
+
+        System.out.println("done!");
     }
 }
