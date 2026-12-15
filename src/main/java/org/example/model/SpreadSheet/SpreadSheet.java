@@ -60,6 +60,8 @@ public class SpreadSheet {
     }
 
     private void initialize() {
+        dependencies.clear();
+        reverseDependencies.clear();
         Set<CellLocation> formulaLocations = new HashSet<>();
         for (int row = 0; row < cells.length; row++) {
             for (int column = 0; column < cells[row].length; column++) {

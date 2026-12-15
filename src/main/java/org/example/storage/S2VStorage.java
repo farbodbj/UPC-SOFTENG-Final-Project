@@ -12,13 +12,11 @@ import java.util.List;
 
 public class S2VStorage {
     public void save(Cell[][] cells, Path path) throws IOException {
-        int[] size = {cells.length, cells[0].length};
         List<String> lines = new ArrayList<>();
-        for (int row = 1; row <= size[0]; row++) {
+        for (Cell[] row : cells) {
             List<String> fields = new ArrayList<>();
-            for (int column = 1; column <= size[1]; column++) {
-                Cell cell = cells[row][column];
-                String content = cell.getContent();
+            for (Cell cell : row) {
+                String content = cell == null ? "" : cell.getContent();
                 if (cell instanceof FormulaCell) {
                     content = content.replace(';', ',');
                 }
