@@ -1,5 +1,7 @@
 package org.example.parser;
 
+import org.example.model.Cell.CellLocation;
+import org.example.model.Range.Range;
 import org.example.parser.model.ArgSepToken;
 import org.example.parser.model.CellToken;
 import org.example.parser.model.InvalidFormulaException;
@@ -11,9 +13,12 @@ import org.example.parser.model.Token;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Tokenizer {
     public List<Token> tokenize(String expression) {
+        expression = expandRanges(expression);
         List<Token> tokens = new ArrayList<>();
         int index = 0;
         while (index < expression.length()) {
@@ -41,6 +46,27 @@ public class Tokenizer {
             }
         }
         return tokens;
+    }
+
+    // A1:B2 -> A1;A2;B1;B2
+    private String expandRanges(String expression) {
+        Pattern range = Pattern.compile("([A-Za-z]+[1-9][0-9]*)\\s*:\\s*([A-Za-z]+[1-9][0-9]*)");
+        Matcher matcher = range.matcher(expression);
+        StringBuilder result = new StringBuilder();
+        while (matcher.find()) {
+            CellLocation start = CellLocation.parseCellReference(matcher.group(1));
+            CellLocation end = CellLocation.parseCellReference(matcher.group(2));
+            StringBuilder replacement = new StringBuilder();
+            for (CellLocation cell : new Range(start, end).getCellLocations()) {
+                if (replacement.length() > 0) {
+                    replacement.append(';');
+                }
+                replacement.append(cell);
+            }
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement.toString()));
+        }
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     // 12, 1.5 (but not .5, 1. or 1.2.3)
